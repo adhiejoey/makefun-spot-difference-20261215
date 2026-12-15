@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subuh di Warung Kopi — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: #171126 radial-gradient(1100px 520px at 50% -10%, #33245e 0%, #171126 62%);
+    color: #fdf6e3; overflow: hidden; user-select: none;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header {
+    width: 1280px; max-width: 100vw; height: 58px; flex: 0 0 58px;
+    display: flex; align-items: center; gap: 7px; padding: 6px 12px 2px;
+  }
+  .brand { line-height: 1.02; margin-right: 2px; }
+  .brand h1 { font-size: 18px; letter-spacing: .4px; color: #ffd166; text-shadow: 0 2px 0 #7a3b12; white-space: nowrap; }
+  .brand p { font-size: 10.5px; color: #cdbcf5; letter-spacing: 1.6px; text-transform: uppercase; white-space: nowrap; }
+  .levels { display: flex; gap: 6px; margin-left: 8px; }
+  .levels button, .pill, .iconbtn {
+    font: inherit; border: 2px solid #4a367c; background: #241845; color: #e9defc;
+    border-radius: 999px; padding: 5px 9px; font-size: 12px; white-space: nowrap; font-weight: 700; cursor: pointer;
+  }
+  .levels button.on { background: #ffd166; border-color: #ffd166; color: #4a2405; }
+  .levels button:hover, .iconbtn:hover { border-color: #ffd166; }
+  .spacer { flex: 1; }
+  .pill { cursor: default; white-space: nowrap; }
+  .pill b { color: #ffd166; font-variant-numeric: tabular-nums; }
+  .pill.warn b { color: #ff7b72; }
+  #remain {
+    background: linear-gradient(180deg, #ffdf8e, #ffb703); color: #4a2405; border: 2px solid #fff3d6;
+    border-radius: 14px; padding: 3px 16px 5px; text-align: center; line-height: 1;
+    box-shadow: 0 4px 0 #7a3b12, 0 8px 18px rgba(0,0,0,.45);
+  }
+  #remain .big { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  #remain .cap { font-size: 9.5px; font-weight: 800; letter-spacing: 2px; }
+  main { display: flex; gap: 12px; padding: 4px 14px 0; }
+  .panel { position: relative; border-radius: 14px; padding: 5px; background: #0e0a1e;
+           box-shadow: 0 0 0 2px #4a367c, 0 14px 30px rgba(0,0,0,.5); }
+  .panel .tag {
+    position: absolute; top: 12px; left: 14px; z-index: 3; font-size: 11px; font-weight: 800;
+    letter-spacing: 1.4px; background: rgba(14,10,30,.72); color: #ffd166;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,209,102,.55);
+  }
+  canvas { display: block; border-radius: 10px; cursor: crosshair; background: #87b5d6; }
+  footer {
+    width: 1280px; max-width: 100vw; height: 30px; flex: 0 0 30px;
+    display: flex; align-items: center; gap: 14px; padding: 0 16px;
+    font-size: 12px; color: #cdbcf5;
+  }
+  footer b { color: #ffd166; }
+  #toast { margin-left: auto; font-weight: 800; color: #8ef0b3; font-size: 13px; min-height: 16px; }
+  #toast.bad { color: #ff7b72; }
+  .overlay {
+    position: fixed; inset: 0; z-index: 10; display: none;
+    align-items: center; justify-content: center; background: rgba(10,6,24,.55);
+  }
+  .overlay.show { display: flex; }
+  .card {
+    width: 640px; max-width: 94vw; background: linear-gradient(180deg, #2b1c52, #1d123d);
+    border: 2px solid #ffd166; border-radius: 20px; padding: 22px 30px 20px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  }
+  .card h2 { font-size: 34px; color: #ffd166; text-shadow: 0 3px 0 #7a3b12; letter-spacing: .5px; }
+  .card .sub { color: #cdbcf5; margin: 4px 0 14px; font-size: 14px; }
+  .card .row { display: flex; gap: 10px; justify-content: center; margin: 12px 0; }
+  .card .lvl {
+    flex: 1; font: inherit; cursor: pointer; border-radius: 14px; padding: 12px 8px;
+    border: 2px solid #4a367c; background: #241845; color: #fdf6e3; font-weight: 800; font-size: 15px;
+  }
+  .card .lvl small { display: block; font-weight: 600; color: #cdbcf5; margin-top: 3px; font-size: 12px; }
+  .card .lvl:hover { border-color: #ffd166; background: #32205f; }
+  .card .how { font-size: 13px; color: #e9defc; line-height: 1.55; }
+  .card .how b { color: #ffd166; }
+  .stars { font-size: 40px; letter-spacing: 8px; color: #ffd166; text-shadow: 0 3px 0 #7a3b12; }
+  .bigbtn {
+    font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; margin-top: 14px;
+    background: linear-gradient(180deg, #ffdf8e, #ffb703); color: #4a2405;
+    border: 2px solid #fff3d6; border-radius: 999px; padding: 10px 30px; box-shadow: 0 4px 0 #7a3b12;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>☕ SUBUH DI WARUNG KOPI</h1>
+    <p>Spot the Difference · Jakarta</p>
+  </div>
+  <nav class="levels" id="levelTabs"></nav>
+  <div class="spacer"></div>
+  <div class="pill" id="timerPill">⏱ <b id="timer">3:00</b></div>
+  <div class="pill">Skor <b id="score">0</b></div>
+  <div class="pill">Kombo <b id="combo">×1</b></div>
+  <div class="pill">Salah <b id="misses">0</b></div>
+  <div id="remain"><div class="big" id="remainNum">7</div><div class="cap">BEDA LAGI</div></div>
+  <button class="iconbtn" id="hintBtn" title="Petunjuk (H)">💡 Hint</button>
+  <button class="iconbtn" id="soundBtn" title="Suara">🔊</button>
+  <button class="iconbtn" id="menuBtn" title="Menu">☰</button>
+</header>
+<main>
+  <div class="panel"><span class="tag" id="tagL">05.12 WIB</span><canvas id="cvL" width="616" height="384"></canvas></div>
+  <div class="panel"><span class="tag" id="tagR">05.12 WIB · CARI BEDANYA</span><canvas id="cvR" width="616" height="384"></canvas></div>
+</main>
+<footer>
+  <span>Klik bedanya di panel mana pun</span>
+  <span>Keyboard <b>←↑↓→</b> bidik · <b>Enter</b> tandai · <b>Tab</b> ganti panel · <b>H</b> hint · <b>R</b> ulang</span>
+  <span id="toast"></span>
+</footer>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h2>☕ Subuh di Warung Kopi</h2>
+    <p class="sub">Dua gambar warung yang sama… kecuali beberapa detail kecil.
+      Temukan semua bedanya sebelum kopi dingin dan orderan ojol masuk!</p>
+    <div class="row" id="menuLevels"></div>
+    <p class="how">Klik perbedaan di panel kiri <b>atau</b> kanan. Klik salah mengurangi waktu 5 detik.<br>
+      Keyboard: <b>panah</b> untuk membidik, <b>Enter</b> menandai, <b>Tab</b> pindah panel, <b>H</b> minta hint.</p>
+  </div>
+</div>
+
+<div class="overlay" id="win">
+  <div class="card">
+    <div class="stars" id="winStars">★★★</div>
+    <h2 id="winTitle">Semua Beda Ketemu!</h2>
+    <p class="sub" id="winText"></p>
+    <button class="bigbtn" id="nextBtn">Level Berikutnya →</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   SUBUH DI WARUNG KOPI — a spot-the-difference game set at a
+   Jakarta street coffee stall, drawn entirely in code.
+   Three times of day, one stall, an ojol driver on his break.
+   ============================================================ */
+const W = 616, H = 384;
+const cvL = document.getElementById('cvL'), cvR = document.getElementById('cvR');
+const ctxL = cvL.getContext('2d'), ctxR = cvR.getContext('2d');
+
+/* ---------- level definitions ----------
+   Each difference toggles one flag in the scene painter.
+   x/y/r are the click target in panel coordinates.        */
+const LEVELS = [
+  { name: 'Subuh', clock: '05.12', title: 'Warung Kopi Subuh', time: 180, palette: 'dawn',
+    banner: 'WARUNG KOPI', bannerAlt: 'WARUNG TEH',
+    diffs: [
+      { key:'cat',     x:512, y:330, r:30, label:'Kucing orennya hilang!' },
+      { key:'helmet',  x:452, y:238, r:26, label:'Helm ojol ganti warna' },
+      { key:'clock',   x:196, y:150, r:24, label:'Jam dinding beda jam' },
+      { key:'banner',  x:238, y:86,  r:34, label:'Spanduknya berubah tulisan' },
+      { key:'bulb',    x:428, y:141, r:22, label:'Satu bohlam mati' },
+      { key:'banana',  x:96,  y:196, r:26, label:'Pisangnya berkurang' },
+      { key:'poster',  x:548, y:196, r:26, label:'Bintang di poster hilang' },
+    ] },
+  { name: 'Siang', clock: '12.30', title: 'Pasar Siang Bolong', time: 240, palette: 'noon',
+    banner: 'WARUNG KOPI', bannerAlt: 'WARUNG SUSU',
+    diffs: [
+      { key:'jar',     x:300, y:224, r:24, label:'Isi toples kerupuk ganti warna' },
+      { key:'stool',   x:392, y:322, r:26, label:'Bangku plastik ganti warna' },
+      { key:'birds',   x:492, y:64,  r:30, label:'Burung di kabel berkurang' },
+      { key:'puddle',  x:150, y:350, r:29, label:'Genangan airnya kering' },
+      { key:'window',  x:78,  y:118, r:24, label:'Jendela rumah menyala' },
+      { key:'box',     x:572, y:283, r:28, label:'Garis di box motor hilang' },
+      { key:'flower',  x:44,  y:300, r:24, label:'Bunganya mekar' },
+      { key:'steam',   x:252, y:196, r:24, label:'Uap ceretnya hilang' },
+      { key:'arrow',   x:574, y:128, r:24, label:'Panah plang berbalik arah' },
+    ] },
+  { name: 'Malam', clock: '21.47', title: 'Angkringan Malam', time: 300, palette: 'night',
+    banner: 'ANGKRINGAN', bannerAlt: 'ANGKRINGAN!',
+    diffs: [
+      { key:'moon',    x:548, y:56,  r:28, label:'Bulannya jadi sabit' },
+      { key:'cat',     x:512, y:330, r:30, label:'Kucing orennya hilang!' },
+      { key:'helmet',  x:452, y:238, r:26, label:'Helm ojol ganti warna' },
+      { key:'clock',   x:196, y:150, r:24, label:'Jam dinding beda jam' },
+      { key:'bulb',    x:428, y:141, r:22, label:'Satu bohlam mati' },
+      { key:'banana',  x:96,  y:196, r:26, label:'Pisangnya berkurang' },
+      { key:'poster',  x:548, y:196, r:26, label:'Bintang di poster hilang' },
+      { key:'jar',     x:300, y:224, r:24, label:'Isi toples kerupuk ganti warna' },
+      { key:'stool',   x:392, y:322, r:26, label:'Bangku plastik ganti warna' },
+      { key:'window',  x:78,  y:118, r:24, label:'Jendela rumah menyala' },
+      { key:'flower',  x:44,  y:300, r:24, label:'Bunganya mekar' },
+    ] },
+];
+const BASE_FLAGS = { cat:true, helmet:false, clock:false, banner:false, bulb:false,
+  banana:false, poster:false, jar:false, stool:false, birds:false, puddle:false,
+  window:false, box:false, flower:false, steam:false, arrow:false, moon:false };
+/* ---------- palettes: one stall, three hours of Jakarta ---------- */
+const PALETTES = {
+  dawn:  { sky:['#2e2a63','#7a4a7e','#e8836b','#ffc98a'], sun:'#ffd98e', sunY:150,
+           far:'#4a3a6e', mid:'#5d4570', ground:'#4c3a52', road:'#3a2d44',
+           glow:'rgba(255,190,90,.55)', lamp:true,  stars:false },
+  noon:  { sky:['#3f9be0','#79c4ef','#c9ecfa','#eaf9ff'], sun:'#fff3b0', sunY:52,
+           far:'#7fa8c9', mid:'#6d97b5', ground:'#8a7a63', road:'#6f6252',
+           glow:'rgba(255,240,170,.25)', lamp:false, stars:false },
+  night: { sky:['#070d2b','#101a45','#1d2a5e','#2c3a73'], sun:'#f4f1de', sunY:56,
+           far:'#141d42', mid:'#1a2450', ground:'#232048', road:'#1a1738',
+           glow:'rgba(255,190,90,.75)', lamp:true,  stars:true },
+};
+
+/* ---------- tiny drawing helpers ---------- */
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function circ(c,x,y,r){ c.beginPath(); c.arc(x,y,r,0,Math.PI*2); }
+function ell(c,x,y,rx,ry){ c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); }
+function line(c,x1,y1,x2,y2){ c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); }
+const INK = '#241a33';
+
+/* ============================================================
+   The scene painter. F = flags; the right panel flips the
+   flags listed in the level's diffs, everything else is the
+   same painting, so the two pictures are truly near-identical.
+   ============================================================ */
+function drawScene(c, pal, F, level, t){
+  const P = PALETTES[pal];
+  /* sky */
+  const g = c.createLinearGradient(0,0,0,300);
+  g.addColorStop(0,P.sky[0]); g.addColorStop(.45,P.sky[1]);
+  g.addColorStop(.78,P.sky[2]); g.addColorStop(1,P.sky[3]);
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+  if (P.stars){ c.fillStyle = 'rgba(255,255,255,.85)';
+    [[40,30],[120,18],[210,42],[300,22],[390,36],[470,16],[580,110],[150,64],[340,58],[520,140]]
+      .forEach(s=>{ circ(c,s[0],s[1],1.6); c.fill(); }); }
+  /* sun / moon */
+  const sunX = pal==='noon' ? 96 : 548;
+  const sg = c.createRadialGradient(sunX,P.sunY,4,sunX,P.sunY,90);
+  sg.addColorStop(0,P.glow); sg.addColorStop(1,'rgba(255,190,90,0)');
+  c.fillStyle = sg; circ(c,sunX,P.sunY,90); c.fill();
+  c.fillStyle = P.sun; circ(c,sunX,P.sunY,pal==='night'?21:26); c.fill();
+  if (pal==='night' && F.moon){ c.fillStyle = P.sky[0]; circ(c,sunX+11,P.sunY-6,18); c.fill(); }
+  if (pal==='night' && !F.moon){ c.fillStyle = 'rgba(180,175,150,.5)';
+    circ(c,sunX-7,P.sunY+4,4); c.fill(); circ(c,sunX+6,P.sunY-8,3); c.fill(); }
+
+  /* distant skyline + mosque dome */
+  c.fillStyle = P.far;
+  [[0,120,52,180],[46,96,40,204],[330,104,46,196],[372,128,38,172],[560,110,56,190]]
+    .forEach(b=>c.fillRect(b[0],b[1],b[2],b[3]));
+  c.beginPath(); c.arc(452,150,34,Math.PI,0); c.fill();            /* dome */
+  c.fillRect(414,150,76,150);
+  c.fillRect(500,92,10,208); c.beginPath();                        /* minaret */
+  c.moveTo(496,92); c.lineTo(505,66); c.lineTo(514,92); c.closePath(); c.fill();
+  c.fillRect(503,52,4,16); circ(c,505,50,4); c.fill();
+  /* lit windows far */
+  c.fillStyle = pal==='noon' ? 'rgba(255,255,255,.35)' : 'rgba(255,214,120,.9)';
+  [[14,140],[30,168],[58,120],[344,128],[386,150],[574,132],[592,160],[430,180],[466,196]]
+    .forEach(w=>c.fillRect(w[0],w[1],7,10));
+  /* the toggleable house window (left building) */
+  c.fillStyle = F.window ? '#ffe08a' : (pal==='noon' ? 'rgba(255,255,255,.35)' : '#2c2150');
+  rr(c,66,106,24,26,3); c.fill();
+  c.strokeStyle = INK; c.lineWidth = 2; rr(c,66,106,24,26,3); c.stroke();
+  line(c,78,106,78,132);
+
+  /* power lines + birds */
+  c.strokeStyle = 'rgba(20,14,36,.8)'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0,44); c.quadraticCurveTo(300,86,W,38); c.stroke();
+  c.beginPath(); c.moveTo(0,62); c.quadraticCurveTo(300,102,W,56); c.stroke();
+  const birdAt = (x,y)=>{ c.fillStyle = INK; ell(c,x,y,7,5); c.fill();
+    circ(c,x+6,y-4,3.6); c.fill();
+    c.beginPath(); c.moveTo(x-6,y-1); c.lineTo(x-13,y-5); c.lineTo(x-7,y+3); c.closePath(); c.fill(); };
+  birdAt(468,58); birdAt(492,64); if (!F.birds) birdAt(516,60);
+
+  /* ground + road */
+  c.fillStyle = P.ground; c.fillRect(0,292,W,H-292);
+  c.fillStyle = P.road; c.fillRect(0,338,W,H-338);
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  for (let x=8;x<W;x+=64) c.fillRect(x,360,34,5);
+  /* puddle with sky reflection */
+  if (!F.puddle){
+    c.fillStyle = pal==='night' ? '#33448c' : '#a8d4ea'; ell(c,150,352,52,10); c.fill();
+    c.fillStyle = 'rgba(255,209,102,.75)'; ell(c,138,350,20,4); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.6;
+    ell(c,168,354,16,3.4); c.stroke();
+  }
+
+  /* streetlamp */
+  c.strokeStyle = INK; c.lineWidth = 5; line(c,596,300,596,120);
+  c.lineWidth = 4; c.beginPath(); c.moveTo(596,120); c.quadraticCurveTo(596,104,578,104); c.stroke();
+  if (P.lamp){ const lg = c.createRadialGradient(572,112,2,572,112,64);
+    lg.addColorStop(0,P.glow); lg.addColorStop(1,'rgba(255,190,90,0)');
+    c.fillStyle = lg; circ(c,572,112,64); c.fill(); }
+  c.fillStyle = P.lamp ? '#ffe08a' : '#cfd8dc'; circ(c,572,112,8); c.fill();
+  c.strokeStyle = INK; c.lineWidth = 2; circ(c,572,112,8); c.stroke();
+  /* direction sign on the lamp post */
+  c.save(); c.translate(574,128);
+  c.fillStyle = '#1d7a4f'; rr(c,-26,-10,52,20,4); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = 2; rr(c,-26,-10,52,20,4); c.stroke();
+  c.fillStyle = '#fff'; c.font = '800 10px Arial'; c.textAlign = 'center';
+  c.fillText(F.arrow ? '◀ KOTA' : 'KOTA ▶', 0, 3.5); c.restore();
+
+  /* ============ THE STALL ============ */
+  const sx = 58, sw = 400;                       /* stall x / width */
+  /* back wall */
+  c.fillStyle = pal==='noon' ? '#f2d8a7' : '#c99a63'; c.fillRect(sx+14,118,sw-28,176);
+  c.fillStyle = 'rgba(0,0,0,.08)';
+  for (let y=140;y<292;y+=26) c.fillRect(sx+14,y,sw-28,3);
+  /* roof tarp, striped */
+  for (let i=0;i<10;i++){ c.fillStyle = i%2 ? '#e4572e' : '#fdf0d5';
+    c.beginPath(); const x0 = sx-6+i*42;
+    c.moveTo(x0,118); c.lineTo(x0+42,118); c.lineTo(x0+34,84); c.lineTo(x0+8,84);
+    c.closePath(); c.fill(); }
+  c.strokeStyle = INK; c.lineWidth = 2.5;
+  c.beginPath(); c.moveTo(sx-6,118); c.lineTo(sx+sw+6,118); c.stroke();
+  /* scalloped tarp edge */
+  c.fillStyle = '#e4572e';
+  for (let x=sx+2;x<sx+sw;x+=24){ c.beginPath(); c.arc(x+12,118,12,0,Math.PI); c.fill(); }
+  /* banner */
+  c.fillStyle = '#fff8e6'; rr(c,128,58,232,40,6); c.fill();
+  c.strokeStyle = '#c73e1d'; c.lineWidth = 3; rr(c,128,58,232,40,6); c.stroke();
+  c.fillStyle = '#c73e1d'; c.font = '900 25px Arial'; c.textAlign = 'center';
+  c.fillText(F.banner ? level.bannerAlt : level.banner, 244, 84);
+  c.fillStyle = '#7a4a21'; c.font = '700 10px Arial';
+  c.fillText('★ MBAK SRI · BUKA 24 JAM ★', 244, 95);
+  /* posts */
+  c.fillStyle = '#6d4c2f'; c.fillRect(sx+6,112,9,188); c.fillRect(sx+sw-15,112,9,188);
+
+  /* hanging bulb string */
+  c.strokeStyle = 'rgba(20,14,36,.85)'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(sx+16,124); c.quadraticCurveTo(258,152,sx+sw-16,124); c.stroke();
+  const bulbXs = [110,160,210,262,314,366,428];
+  bulbXs.forEach((bx,i)=>{
+    const by = 124 + Math.sin((bx-sx)/sw*Math.PI)*20 + 6;
+    line(c,bx,by-8,bx,by);
+    const dead = F.bulb && bx===428;
+    if (P.lamp && !dead){ const bg = c.createRadialGradient(bx,by+6,1,bx,by+6,30);
+      bg.addColorStop(0,P.glow); bg.addColorStop(1,'rgba(255,190,90,0)');
+      c.fillStyle = bg; circ(c,bx,by+6,30); c.fill(); }
+    c.fillStyle = dead ? '#8d8d99' : (P.lamp ? '#ffe08a' : '#e8e4d0');
+    circ(c,bx,by+6,6.5); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 1.6; circ(c,bx,by+6,6.5); c.stroke();
+  });
+
+  /* wall clock */
+  c.fillStyle = '#fff8e6'; circ(c,196,150,19); c.fill();
+  c.strokeStyle = INK; c.lineWidth = 3; circ(c,196,150,19); c.stroke();
+  c.fillStyle = INK;
+  for (let i=0;i<12;i++){ const a=i*Math.PI/6;
+    circ(c,196+Math.sin(a)*15,150-Math.cos(a)*15,1.4); c.fill(); }
+  const hr = F.clock ? 9.7 : 5.2, mn = F.clock ? 42 : 12;
+  c.strokeStyle = INK; c.lineWidth = 3.4; c.lineCap = 'round';
+  line(c,196,150,196+Math.sin(hr%12/12*Math.PI*2)*10,150-Math.cos(hr%12/12*Math.PI*2)*10);
+  c.lineWidth = 2.4;
+  line(c,196,150,196+Math.sin(mn/60*Math.PI*2)*14,150-Math.cos(mn/60*Math.PI*2)*14);
+  c.fillStyle = '#c73e1d'; circ(c,196,150,2.6); c.fill();
+
+  /* menu board */
+  c.fillStyle = '#22392e'; rr(c,336,140,86,64,5); c.fill();
+  c.strokeStyle = '#6d4c2f'; c.lineWidth = 4; rr(c,336,140,86,64,5); c.stroke();
+  c.fillStyle = '#fdf6e3'; c.font = '800 11px Arial'; c.textAlign = 'left';
+  c.fillText('MENU', 346, 158);
+  c.font = '600 10px Arial'; c.fillStyle = '#cfe8d8';
+  c.fillText('Kopi tubruk 5rb', 346, 173);
+  c.fillText('Indomie 12rb', 346, 187);
+  c.fillText('Gorengan 1rb', 346, 201);
+
+  /* shelf with jars + glasses */
+  c.fillStyle = '#6d4c2f'; c.fillRect(84,214,150,7);
+  const jarCols = ['#e8a13a','#c73e1d','#7fb069','#e8d44d'];
+  jarCols.forEach((col,i)=>{
+    const jx = 96+i*36;
+    c.fillStyle = col;
+    rr(c,jx,188,26,26,5); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)'; rr(c,jx+3,191,7,20,3); c.fill();
+    c.fillStyle = '#8a8d99'; c.fillRect(jx+2,183,22,6);
+  });
+  /* hanging bananas */
+  c.strokeStyle = '#5d7a2e'; c.lineWidth = 3; line(c,96,128,96,168);
+  const nBan = F.banana ? 2 : 4;
+  for (let i=0;i<nBan;i++){
+    c.save(); c.translate(96,172); c.rotate(-.55+i*.36);
+    c.fillStyle = '#ffd23f'; c.beginPath();
+    c.moveTo(0,0); c.quadraticCurveTo(9,16,4,32); c.quadraticCurveTo(-3,16,0,0); c.fill();
+    c.strokeStyle = '#c79a12'; c.lineWidth = 1.4; c.stroke(); c.restore();
+  }
+
+  /* keeper behind the counter */
+  c.fillStyle = '#8a5a3b'; circ(c,150,196,14); c.fill();              /* head */
+  c.fillStyle = '#241a33'; c.beginPath(); c.arc(150,192,14,Math.PI,0); c.fill(); /* hair bun */
+  circ(c,164,182,6); c.fill();
+  c.fillStyle = '#2a9d8f'; rr(c,130,208,40,44,10); c.fill();          /* blouse */
+  c.strokeStyle = '#8a5a3b'; c.lineWidth = 8; c.lineCap = 'round';
+  line(c,166,222,196,240);                                            /* arm to kettle */
+  c.fillStyle = INK; circ(c,155,196,1.8); c.fill();                   /* eye */
+  c.strokeStyle = '#7a3b2e'; c.lineWidth = 2;
+  c.beginPath(); c.arc(156,202,4,.2,2.4); c.stroke();                 /* smile */
+
+  /* counter */
+  c.fillStyle = '#8a5a33'; c.fillRect(sx+10,246,sw-20,14);
+  c.fillStyle = '#6d4525'; c.fillRect(sx+10,260,sw-20,40);
+  c.fillStyle = 'rgba(0,0,0,.18)';
+  for (let x=sx+34;x<sx+sw-20;x+=44) c.fillRect(x,264,4,32);
+  /* kettle + steam */
+  c.fillStyle = '#b8bec9'; ell(c,252,238,17,12); c.fill();
+  c.beginPath(); c.moveTo(266,232); c.lineTo(280,224); c.lineTo(268,240); c.closePath(); c.fill();
+  c.strokeStyle = '#7d8590'; c.lineWidth = 3;
+  c.beginPath(); c.arc(252,230,11,Math.PI*1.05,Math.PI*1.95); c.stroke();
+  c.fillStyle = '#5b6068'; circ(c,252,226,4); c.fill();
+  if (!F.steam){
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3.4; c.lineCap = 'round';
+    [0,1].forEach(i=>{
+      const wob = Math.sin(t/420 + i*2.1)*3;
+      c.beginPath(); c.moveTo(246+i*12,218);
+      c.bezierCurveTo(240+i*12+wob,206,254+i*12-wob,198,247+i*12+wob,186); c.stroke();
+    });
+  }
+  /* big cracker jar on counter (the toggleable one) */
+  c.fillStyle = F.jar ? '#3a86ff' : '#e8a13a'; rr(c,286,206,30,40,6); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.4)'; rr(c,290,210,8,32,4); c.fill();
+  c.fillStyle = '#c73e1d'; rr(c,284,198,34,10,4); c.fill();
+  /* glasses of coffee + fried snacks plate */
+  [196,332,362].forEach(gx=>{
+    c.fillStyle = 'rgba(220,240,250,.85)'; rr(c,gx,228,15,18,3); c.fill();
+    c.fillStyle = '#4a2c14'; rr(c,gx+2,234,11,10,2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.8)'; ell(c,gx+7.5,234,5.5,2); c.fill();
+  });
+  c.fillStyle = '#e8e4d0'; ell(c,412,244,24,6); c.fill();
+  c.fillStyle = '#d98e32';
+  [[400,238],[412,234],[424,238]].forEach(s=>{ ell(c,s[0],s[1],9,6); c.fill(); });
+
+  /* crates + gas canister + sacks, left foreground */
+  const crate = (x,y,col)=>{ c.fillStyle = col; rr(c,x,y,52,34,4); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 2.4;
+    line(c,x+4,y+11,x+48,y+11); line(c,x+4,y+23,x+48,y+23);
+    rr(c,x,y,52,34,4); c.stroke(); };
+  crate(66,300,'#2a9d8f'); crate(72,268,'#e4572e');
+  c.fillStyle = '#3a86ff'; rr(c,128,282,24,44,7); c.fill();           /* gas melon */
+  c.fillStyle = '#2b6cb0'; c.fillRect(136,272,8,12);
+  c.fillStyle = '#e8dcc0'; ell(c,176,318,26,16); c.fill();            /* rice sack */
+  c.fillStyle = '#c9b489'; ell(c,176,306,18,8); c.fill();
+  /* potted plant, far left */
+  c.fillStyle = '#b5542c'; c.beginPath();
+  c.moveTo(26,344); c.lineTo(62,344); c.lineTo(56,318); c.lineTo(32,318); c.closePath(); c.fill();
+  c.strokeStyle = '#2e7d4f'; c.lineWidth = 4; c.lineCap = 'round';
+  [[44,318,30,292],[44,318,44,286],[44,318,60,294]].forEach(s=>line(c,s[0],s[1],s[2],s[3]));
+  c.fillStyle = '#3fae6a';
+  [[30,290],[44,284],[60,292],[36,300],[54,302]].forEach(l=>{ ell(c,l[0],l[1],9,6); c.fill(); });
+  if (F.flower){ c.fillStyle = '#ff5d8f';
+    [[34,288],[52,282],[62,296]].forEach(f=>{ circ(c,f[0],f[1],5); c.fill();
+      c.fillStyle = '#ffe08a'; circ(c,f[0],f[1],2); c.fill(); c.fillStyle = '#ff5d8f'; }); }
+
+  /* stools */
+  const stool = (x,col)=>{ c.fillStyle = col; rr(c,x,312,44,10,5); c.fill();
+    c.fillRect(x+5,322,7,22); c.fillRect(x+32,322,7,22); };
+  stool(370, F.stool ? '#3a86ff' : '#e4572e');
+  stool(216, '#2a9d8f');
+
+  /* ============ OJOL DRIVER on his break ============ */
+  const dx = 452;
+  c.strokeStyle = '#2b2d42'; c.lineWidth = 11; c.lineCap = 'round';
+  line(c,dx-6,300,dx-26,330); line(c,dx-26,330,dx-24,348);            /* legs */
+  line(c,dx+12,300,dx+2,332); line(c,dx+2,332,dx+8,348);
+  c.fillStyle = '#111'; ell(c,dx-20,350,11,5); c.fill(); ell(c,dx+13,350,11,5); c.fill();
+  c.fillStyle = '#00aa13'; rr(c,dx-24,252,48,54,14); c.fill();        /* green jacket */
+  c.fillStyle = '#008a0f'; rr(c,dx-24,252,48,16,8); c.fill();
+  c.fillStyle = '#fff'; c.font = '900 10px Arial'; c.textAlign = 'center';
+  c.fillText('ojol', dx, 264);
+  c.strokeStyle = '#00aa13'; c.lineWidth = 10;
+  line(c,dx-20,266,dx-40,292);                                        /* arm down */
+  line(c,dx+20,266,dx+34,284);                                        /* arm up, phone */
+  c.fillStyle = '#8a5a3b'; circ(c,dx-42,296,6); c.fill(); circ(c,dx+36,282,6); c.fill();
+  c.save(); c.translate(dx+40,272); c.rotate(-.25);                   /* phone */
+  c.fillStyle = '#111'; rr(c,-6,-11,12,22,3); c.fill();
+  c.fillStyle = '#aee7ff'; rr(c,-4,-9,8,18,2); c.fill(); c.restore();
+  c.fillStyle = '#8a5a3b'; circ(c,dx,238,15); c.fill();               /* head */
+  c.fillStyle = F.helmet ? '#e4572e' : '#00aa13';                     /* helmet */
+  c.beginPath(); c.arc(dx,236,17,Math.PI,0); c.fill();
+  c.fillRect(dx-17,234,34,5);
+  c.fillStyle = 'rgba(255,255,255,.75)'; rr(c,dx+2,222,13,7,3); c.fill(); /* visor shine */
+  c.fillStyle = INK; circ(c,dx+7,240,1.9); c.fill();
+  c.strokeStyle = '#7a3b2e'; c.lineWidth = 2;
+  c.beginPath(); c.arc(dx+7,246,4,.2,2.2); c.stroke();
+  /* coffee glass beside him */
+  c.fillStyle = 'rgba(220,240,250,.9)'; rr(c,dx-58,296,14,17,3); c.fill();
+  c.fillStyle = '#4a2c14'; rr(c,dx-56,302,10,9,2); c.fill();
+
+  /* ============ MOTORBIKE with delivery box ============ */
+  const bx = 540, by = 318;
+  c.strokeStyle = INK; c.lineWidth = 6;
+  circ(c,bx-34,by+22,17); c.stroke(); circ(c,bx+40,by+22,17); c.stroke();
+  c.fillStyle = '#8d8d99'; circ(c,bx-34,by+22,5); c.fill(); circ(c,bx+40,by+22,5); c.fill();
+  c.strokeStyle = '#c73e1d'; c.lineWidth = 8; c.lineCap = 'round';
+  line(c,bx-34,by+22,bx-6,by-2); line(c,bx-6,by-2,bx+30,by+2);
+  line(c,bx+30,by+2,bx+40,by+22); line(c,bx-6,by-2,bx+2,by+20);
+  c.fillStyle = '#241a33'; rr(c,bx-26,by-14,38,9,4); c.fill();        /* seat */
+  c.strokeStyle = INK; c.lineWidth = 4;
+  line(c,bx+34,by-2,bx+44,by-22); line(c,bx+44,by-22,bx+54,by-20);    /* handlebar */
+  c.fillStyle = '#ffe08a'; circ(c,bx+42,by-8,6); c.fill();            /* headlamp */
+  /* delivery box */
+  c.fillStyle = '#00aa13'; rr(c,bx+6,by-58,52,46,7); c.fill();
+  c.strokeStyle = '#00750d'; c.lineWidth = 3; rr(c,bx+6,by-58,52,46,7); c.stroke();
+  if (!F.box){ c.fillStyle = '#fff'; c.fillRect(bx+6,by-40,52,9); }
+  c.fillStyle = '#fff'; c.font = '900 13px Arial'; c.textAlign = 'center';
+  c.fillText('ojol', bx+32, by-44 + (F.box?14:0));
+  c.fillStyle = '#fff'; c.font = '700 8px Arial';
+  c.fillText('MAKANAN', bx+32, by-20);
+
+  /* poster on the right wall */
+  c.fillStyle = '#fdf0d5'; rr(c,528,168,42,58,3); c.fill();
+  c.strokeStyle = INK; c.lineWidth = 2; rr(c,528,168,42,58,3); c.stroke();
+  c.fillStyle = '#c73e1d'; c.font = '900 10px Arial'; c.textAlign = 'center';
+  c.fillText('LOMBA', 549, 184); c.fillText('17-AN', 549, 196);
+  if (!F.poster){ c.fillStyle = '#ffb703';
+    c.beginPath();
+    for (let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?5:11;
+      const px=549+Math.cos(a)*r, py=212+Math.sin(a)*r;
+      i?c.lineTo(px,py):c.moveTo(px,py); }
+    c.closePath(); c.fill(); }
+
+  /* the orange cat, asleep on the warm pavement */
+  if (F.cat){
+    const cx = 512, cy = 336;
+    c.fillStyle = '#f08c2e'; ell(c,cx,cy,26,13); c.fill();
+    circ(c,cx+22,cy-6,11); c.fill();
+    c.beginPath(); c.moveTo(cx+14,cy-14); c.lineTo(cx+17,cy-24); c.lineTo(cx+22,cy-15);
+    c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(cx+24,cy-15); c.lineTo(cx+30,cy-23); c.lineTo(cx+32,cy-13);
+    c.closePath(); c.fill();
+    c.strokeStyle = '#c96a14'; c.lineWidth = 3;
+    [-14,-4,6].forEach(o=>{ c.beginPath(); c.arc(cx+o,cy-2,7,Math.PI*1.15,Math.PI*1.85); c.stroke(); });
+    c.strokeStyle = '#f08c2e'; c.lineWidth = 7; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx-24,cy+2); c.quadraticCurveTo(cx-40,cy-6,cx-36,cy-18); c.stroke();
+    c.strokeStyle = INK; c.lineWidth = 2;
+    c.beginPath(); c.arc(cx+25,cy-6,3.4,.15*Math.PI,.85*Math.PI); c.stroke(); /* closed eye */
+    c.fillStyle = '#ff8fab'; circ(c,cx+32,cy-2,2.2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.font = '800 11px Arial';
+    c.fillText('z', cx+38, cy-20); c.font = '800 14px Arial'; c.fillText('z', cx+46, cy-30);
+  }
+}
+
+/* ---------- game state ---------- */
+const $ = id => document.getElementById(id);
+const S = { level:0, found:new Set(), score:0, combo:1, misses:0, hints:3,
+            timeLeft:0, playing:false, frozen:false, sound:true,
+            cross:{ panel:1, x:308, y:192, on:false }, hintUntil:0, hintKey:null,
+            wrong:[], shakeUntil:0, lastFind:0 };
+const level = () => LEVELS[S.level];
+const flagsRight = () => { const F = { ...BASE_FLAGS };
+  level().diffs.forEach(d => F[d.key] = !BASE_FLAGS[d.key]); return F; };
+
+/* ---------- sound: tiny WebAudio bleeps, no files ---------- */
+let AC = null;
+function beep(freq, dur, type, vol, when){
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + (when||0);
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || .12, t0);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + dur);
+  } catch(e) { /* audio is decoration */ }
+}
+const sndFind  = () => { beep(880,.14,'sine',.14); beep(1318,.2,'sine',.12,.09); };
+const sndWrong = () => beep(160,.22,'sawtooth',.07);
+const sndWin   = () => [523,659,784,1046].forEach((f,i)=>beep(f,.26,'triangle',.14,i*.13));
+
+/* ---------- rendering ---------- */
+function drawPanel(c, F, panelIdx, t){
+  drawScene(c, level().palette, F, level(), t);
+  /* found markers: ring + check, on BOTH panels */
+  level().diffs.forEach(d => {
+    if (!S.found.has(d.key)) return;
+    c.strokeStyle = '#22c55e'; c.lineWidth = 4.5;
+    circ(c, d.x, d.y, d.r); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.8;
+    circ(c, d.x, d.y, d.r + 3.4); c.stroke();
+    c.fillStyle = '#22c55e'; circ(c, d.x + d.r*.72, d.y - d.r*.72, 10); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 2.6; c.lineCap = 'round';
+    const cx = d.x + d.r*.72, cy = d.y - d.r*.72;
+    line(c, cx-4.4, cy, cx-1.2, cy+3.6); line(c, cx-1.2, cy+3.6, cx+4.6, cy-3.8);
+  });
+  /* hint pulse around one unfound difference */
+  if (S.hintKey && t < S.hintUntil){
+    const d = level().diffs.find(v => v.key === S.hintKey);
+    if (d){ const p = 1 + Math.sin(t/130)*.16;
+      c.strokeStyle = '#ffd166'; c.lineWidth = 4; c.setLineDash([9,7]);
+      circ(c, d.x, d.y, (d.r + 12) * p); c.stroke(); c.setLineDash([]); }
+  }
+  /* wrong-click X marks fade out */
+  S.wrong = S.wrong.filter(w => t - w.at < 650);
+  S.wrong.forEach(w => {
+    if (w.panel !== panelIdx) return;
+    const a = 1 - (t - w.at)/650;
+    c.strokeStyle = 'rgba(239,68,68,' + a + ')'; c.lineWidth = 5; c.lineCap = 'round';
+    line(c, w.x-11, w.y-11, w.x+11, w.y+11); line(c, w.x+11, w.y-11, w.x-11, w.y+11);
+  });
+  /* keyboard crosshair */
+  if (S.cross.on && S.cross.panel === panelIdx){
+    const { x, y } = S.cross;
+    c.strokeStyle = '#ffd166'; c.lineWidth = 3;
+    circ(c, x, y, 17); c.stroke();
+    c.lineWidth = 2.6; c.lineCap = 'round';
+    line(c, x-26, y, x-9, y); line(c, x+9, y, x+26, y);
+    line(c, x, y-26, x, y-9); line(c, x, y+9, x, y+26);
+    c.fillStyle = '#ffd166'; circ(c, x, y, 2.6); c.fill();
+  }
+}
+function frame(t){
+  const shake = t < S.shakeUntil ? Math.sin(t/18)*3 : 0;
+  [ [ctxL, BASE_FLAGS, 0], [ctxR, flagsRight(), 1] ].forEach(([c,F,i])=>{
+    c.save(); c.translate(shake, 0); drawPanel(c, F, i, t); c.restore();
+  });
+  requestAnimationFrame(frame);
+}
+
+/* ---------- HUD ---------- */
+function hud(){
+  const remain = level().diffs.length - S.found.size;
+  $('remainNum').textContent = remain;
+  $('score').textContent = S.score;
+  $('combo').textContent = '×' + S.combo;
+  $('misses').textContent = S.misses;
+  const s = Math.max(0, Math.ceil(S.timeLeft));
+  $('timer').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  $('timerPill').classList.toggle('warn', s <= 30 && S.playing);
+  $('hintBtn').textContent = '💡 Hint (' + S.hints + ')';
+  $('tagL').textContent = level().clock + ' WIB · ' + level().title.toUpperCase();
+  $('tagR').textContent = level().clock + ' WIB · CARI BEDANYA';
+  document.querySelectorAll('#levelTabs button').forEach((b,i)=>
+    b.classList.toggle('on', i === S.level));
+}
+function toast(msg, bad){
+  const el = $('toast'); el.textContent = msg;
+  el.classList.toggle('bad', !!bad);
+  clearTimeout(toast._t); toast._t = setTimeout(()=> el.textContent = '', 3400);
+}
+
+/* ---------- flow ---------- */
+function startLevel(i){
+  S.level = i; S.found = new Set(); S.combo = 1; S.misses = 0; S.hints = 3;
+  S.timeLeft = level().time; S.playing = true; S.wrong = []; S.hintKey = null;
+  S.cross = { panel:1, x:308, y:192, on:false };
+  $('menu').classList.remove('show'); $('win').classList.remove('show');
+  toast(level().title + ' — temukan ' + level().diffs.length + ' perbedaan!');
+  hud();
+}
+function winLevel(){
+  S.playing = false; sndWin();
+  const bonus = Math.ceil(S.timeLeft) * 5; S.score += bonus;
+  const stars = S.misses === 0 && S.hints === 3 ? 3 : (S.misses <= 3 ? 2 : 1);
+  $('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('winTitle').textContent = S.level === 2 ? 'Tiga Waktu, Semua Ketemu!' : 'Semua Beda Ketemu!';
+  $('winText').textContent = level().title + ' selesai · bonus waktu +' + bonus +
+    ' · skor total ' + S.score + ' · salah klik ' + S.misses + '×';
+  $('nextBtn').textContent = S.level === 2 ? 'Main Lagi dari Subuh ↺' : 'Level Berikutnya →';
+  $('win').classList.add('show'); hud();
+}
+function pick(panel, x, y){
+  if (!S.playing) return;
+  const d = level().diffs.find(v => !S.found.has(v.key) &&
+    Math.hypot(v.x - x, v.y - y) <= v.r + 6);
+  if (d){
+    S.found.add(d.key);
+    const now = performance.now();
+    S.combo = (now - S.lastFind < 6000) ? Math.min(5, S.combo + 1) : 1;
+    S.lastFind = now;
+    S.score += 100 * S.combo; sndFind();
+    toast('✔ ' + d.label + '  +' + (100 * S.combo));
+    if (S.found.size === level().diffs.length) winLevel();
+  } else {
+    S.misses++; S.combo = 1; S.timeLeft = Math.max(0, S.timeLeft - 5);
+    S.wrong.push({ panel, x, y, at: performance.now() });
+    S.shakeUntil = performance.now() + 240; sndWrong();
+    toast('✘ Di situ sama persis… −5 detik', true);
+  }
+  hud();
+}
+function useHint(){
+  if (!S.playing || S.hints <= 0) { if (S.hints<=0) toast('Hint habis!', true); return; }
+  const left = level().diffs.filter(d => !S.found.has(d.key));
+  if (!left.length) return;
+  S.hints--; S.score = Math.max(0, S.score - 50);
+  S.hintKey = left[Math.floor(Math.random() * left.length)].key;
+  S.hintUntil = performance.now() + 2600;
+  beep(1568,.18,'sine',.1); toast('💡 Lihat lingkaran kuning putus-putus…');
+  hud();
+}
+
+/* ---------- input: mouse + keyboard ---------- */
+[[cvL,0],[cvR,1]].forEach(([cv,panel])=>{
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect();
+    pick(panel, (e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height);
+  });
+});
+document.addEventListener('keydown', e => {
+  const step = e.shiftKey ? 26 : 11;
+  const move = (dx,dy)=>{ S.cross.on = true;
+    S.cross.x = Math.min(W-8, Math.max(8, S.cross.x + dx));
+    S.cross.y = Math.min(H-8, Math.max(8, S.cross.y + dy)); };
+  if (e.key === 'ArrowLeft'){ move(-step,0); e.preventDefault(); }
+  else if (e.key === 'ArrowRight'){ move(step,0); e.preventDefault(); }
+  else if (e.key === 'ArrowUp'){ move(0,-step); e.preventDefault(); }
+  else if (e.key === 'ArrowDown'){ move(0,step); e.preventDefault(); }
+  else if (e.key === 'Tab'){ S.cross.on = true; S.cross.panel = 1 - S.cross.panel; e.preventDefault(); }
+  else if (e.key === 'Enter' || e.key === ' '){
+    if (S.cross.on) pick(S.cross.panel, S.cross.x, S.cross.y); e.preventDefault(); }
+  else if (e.key === 'h' || e.key === 'H') useHint();
+  else if (e.key === 'r' || e.key === 'R') startLevel(S.level);
+  else if (e.key >= '1' && e.key <= '3') startLevel(Number(e.key) - 1);
+});
+$('hintBtn').onclick = useHint;
+$('soundBtn').onclick = () => { S.sound = !S.sound;
+  $('soundBtn').textContent = S.sound ? '🔊' : '🔇'; };
+$('menuBtn').onclick = () => $('menu').classList.add('show');
+$('nextBtn').onclick = () => startLevel((S.level + 1) % 3);
+
+/* level tabs + menu cards */
+LEVELS.forEach((lv,i)=>{
+  const b = document.createElement('button');
+  b.textContent = (i+1) + ' · ' + lv.name;
+  b.onclick = () => startLevel(i);
+  $('levelTabs').appendChild(b);
+  const m = document.createElement('button');
+  m.className = 'lvl';
+  m.innerHTML = ['🌅','☀️','🌙'][i] + ' ' + lv.clock + ' ' + lv.name +
+    '<small>' + lv.title + ' · ' + lv.diffs.length + ' beda</small>';
+  m.onclick = () => startLevel(i);
+  $('menuLevels').appendChild(m);
+});
+
+/* ---------- timer ---------- */
+setInterval(()=>{
+  if (S.playing && !S.frozen){
+    S.timeLeft -= .25;
+    if (S.timeLeft <= 0){ S.timeLeft = 0; S.playing = false;
+      toast('⏰ Waktu habis! Tekan R untuk coba lagi.', true); sndWrong(); }
+    hud();
+  }
+}, 250);
+
+/* ---------- boot (+ deterministic demo states for screenshots) ---------- */
+const Q = new URLSearchParams(location.search);
+startLevel(Math.min(2, Math.max(0, Number(Q.get('level') || 1) - 1)));
+if (Q.has('demo')){
+  S.frozen = true;
+  const n = Math.min(level().diffs.length - 2, Number(Q.get('found') || 3));
+  level().diffs.slice(0, n).forEach(d => S.found.add(d.key));
+  S.score = n * 200; S.combo = 3; S.misses = 1;
+  S.timeLeft = level().time - 47;
+  if (Q.has('hint')){ const left = level().diffs.filter(d=>!S.found.has(d.key));
+    S.hintKey = left[0].key; S.hintUntil = performance.now() + 1e9; S.hints = 2; }
+  if (Q.has('cross')){ S.cross = { panel:1, x:428, y:141, on:true }; }
+  if (Q.get('screen') === 'menu') $('menu').classList.add('show');
+  toast('✔ ' + level().diffs[n-1].label + '  +300');
+  hud();
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
